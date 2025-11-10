@@ -17,7 +17,7 @@ app.options('/clientes', cors());
 
 // CORS para todas as rotas e métodos
 app.use(cors({
-  origin: 'http://localhost:8082',
+  origin: '*', //'http://localhost:8082', teve qtrocar pra * pq o cors tava barrando as requisições
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));

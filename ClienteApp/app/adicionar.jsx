@@ -7,7 +7,8 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
-import { API_URL } from "../constantes/api";
+// import { API_URL } from "../constantes/api";
+import { addCliente, createTable } from "./database/database"; 
 import BtnVoltar from "../components/btnVoltar";
 
 export default function Adicionar() {
@@ -15,39 +16,47 @@ export default function Adicionar() {
   const [idade, setIdade] = useState("");
   const [uf, setUf] = useState("");
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!nome || !idade || !uf) {
       Alert.alert("Erro", "Preencha todos os campos!");
       return;
     }
 
-    fetch(`${API_URL}/clientes`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        Nome: nome,
-        Idade: idade,
-        UF: uf,
-      }),
-    })
-      .then((res) => {
-        if (res.ok) {
-          Alert.alert("Sucesso", "Cliente inserido com sucesso!");
-          setNome("");
-          setIdade("");
-          setUf("");
-        } else {
-          Alert.alert("Erro", "Não foi possível inserir o cliente.");
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        Alert.alert("Erro", "Falha na requisição.");
-      });
-  };
+    await createTable();
+    await addCliente(nome, parseInt(idade), uf.toUpperCase());
+    Alert.alert("Sucesso", "Cliente adicionado!");
+    setNome("");
+    setIdade("");
+    setUf("");
 
+
+  //   fetch(`${API_URL}/clientes`, {
+  //     method: "POST",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //     },
+  //     body: JSON.stringify({
+  //       Nome: nome,
+  //       Idade: idade,
+  //       UF: uf,
+  //     }),
+  //   })
+  //     .then((res) => {
+  //       if (res.ok) {
+  //         Alert.alert("Sucesso", "Cliente inserido com sucesso!");
+  //         setNome("");
+  //         setIdade("");
+  //         setUf("");
+  //       } else {
+  //         Alert.alert("Erro", "Não foi possível inserir o cliente.");
+  //       }
+  //     })
+  //     .catch((err) => {
+  //       console.error(err);
+  //       Alert.alert("Erro", "Falha na requisição.");
+  //     });
+  // };
+  };
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Adicionar Cliente</Text>
@@ -72,7 +81,8 @@ export default function Adicionar() {
         placeholder="Digite o UF do cliente"
         placeholderTextColor="#ccc"
         value={uf}
-        onChangeText={setUf}
+        onChangeText={(text) => setUf(text.toUpperCase())} 
+        maxLength={2}
       />
 
       <TouchableOpacity style={styles.button} onPress={handleAdd}>

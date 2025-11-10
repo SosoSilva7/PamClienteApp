@@ -7,36 +7,48 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
-import { API_URL } from "../constantes/api";
+// import { API_URL } from "../constantes/api";
+import { deleteCliente } from "./database/database";
 import BtnVoltar from "../components/btnVoltar";
 
 export default function Deletar() {
   const [id, setId] = useState("");
 
-  const handleDelete = () => {
-    console.log("Atualizando cliente:", id); // <<< teste
-    if (!id) {
-      Alert.alert("Erro", "Informe um ID válido!");
-      return;
-    }
+  const handleDelete = async () => {
+  console.log("Deletando cliente:", id);
 
-    fetch(`${API_URL}/clientes/${parseInt(id)}`, {
-  method: "DELETE",
-})//converte id pra inteiro pq o banco espera um int
+  if (!id) {
+    Alert.alert("Erro", "Informe um ID válido!");
+    return;
+  }
 
-      .then((res) => {
-        if (res.ok) {
-          Alert.alert("Sucesso", "Cliente deletado com sucesso!");
-          setId("");
-        } else {
-          Alert.alert("Erro", "Não foi possível deletar o cliente.");
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        Alert.alert("Erro", "Ocorreu um erro ao tentar deletar.");
-      });
-  };
+  try {
+    await deleteCliente(parseInt(id));
+    Alert.alert("Sucesso", "Cliente deletado!");
+    setId("");
+  } catch (error) {
+    console.error("Erro ao deletar:", error);
+    Alert.alert("Erro", "Não foi possível deletar o cliente.");
+  }
+};
+
+//     fetch(`${API_URL}/clientes/${parseInt(id)}`, {
+//   method: "DELETE",
+// })//converte id pra inteiro pq o banco espera um int
+
+//       .then((res) => {
+//         if (res.ok) {
+//           Alert.alert("Sucesso", "Cliente deletado com sucesso!");
+//           setId("");
+//         } else {
+//           Alert.alert("Erro", "Não foi possível deletar o cliente.");
+//         }
+//       })
+//       .catch((err) => {
+//         console.error(err);
+//         Alert.alert("Erro", "Ocorreu um erro ao tentar deletar.");
+//       });
+//   };
 
   return (
     <View style={styles.container}>

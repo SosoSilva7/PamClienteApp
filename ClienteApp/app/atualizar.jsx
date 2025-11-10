@@ -7,7 +7,7 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
-import { API_URL } from "../constantes/api";
+import { updateCliente, getClienteById } from "./database/database"; // 👈 importa a função
 import BtnVoltar from "../components/btnVoltar";
 
 export default function Atualizar() {
@@ -17,66 +17,43 @@ export default function Atualizar() {
   const [uf, setUf] = useState("");
 
   // Buscar cliente pelo ID
-  const handleBuscarCliente = () => {
+  const handleBuscarCliente = async () => {
     if (!id) {
       Alert.alert("Erro", "Digite um ID para buscar o cliente!");
       return;
     }
 
-    fetch(`${API_URL}/clientes/${parseInt(id)}`) //converte id pra inteiro pq o banco espera um int
-      .then((res) => {
-        if (!res.ok) throw new Error("Cliente não encontrado");
-        return res.json();
-      })
-      .then((data) => {
-        const cliente = Array.isArray(data) ? data[0] : data;
-        if (!cliente) {
-          Alert.alert("Erro", "Cliente não encontrado!");
-          return;
-        }
-        setNome(cliente.Nome || cliente.nome || "");
-        setIdade(cliente.Idade?.toString() || cliente.idade?.toString() || "");
-        setUf(cliente.UF || cliente.uf || "");
-      })
-      .catch((err) => {
-        console.error(err);
+    try {
+      const cliente = await getClienteById(parseInt(id));
+
+      if (!cliente) {
         Alert.alert("Erro", "Cliente não encontrado!");
-      });
+        return;
+      }
+
+      // Preenche os campos
+      setNome(cliente.nome);
+      setIdade(cliente.idade.toString());
+      setUf(cliente.uf);
+    } catch (error) {
+      console.error(error);
+      Alert.alert("Erro", "Falha ao buscar cliente.");
+    }
   };
 
   // Atualizar cliente
-  const handleUpdate = () => {
+  const handleUpdate = async () => {
     if (!id || !nome || !idade || !uf) {
       Alert.alert("Erro", "Preencha todos os campos!");
       return;
     }
 
-    fetch(`${API_URL}/clientes/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        Nome: nome,
-        Idade: parseInt(idade),
-        UF: uf,
-      }),
-    })
-      .then((res) => {
-        if (res.ok) {
-          Alert.alert("Sucesso", "Cliente atualizado com sucesso!");
-          setId("");
-          setNome("");
-          setIdade("");
-          setUf("");
-        } else {
-          Alert.alert("Erro", "Não foi possível atualizar o cliente.");
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-        Alert.alert("Erro", "Falha na requisição.");
-      });
+    await updateCliente(parseInt(id), nome, parseInt(idade), uf);
+    Alert.alert("Sucesso", "Cliente atualizado!");
+    setId("");
+    setNome("");
+    setIdade("");
+    setUf("");
   };
 
   return (
@@ -116,12 +93,14 @@ export default function Atualizar() {
         placeholder="Digite o UF"
         placeholderTextColor="#ccc"
         value={uf}
-        onChangeText={setUf}
+        onChangeText={(text) => setUf(text.toUpperCase())} // 👈 sempre maiúsculo
+        maxLength={2} // 👈 limita a 2 caracteres
       />
 
       <TouchableOpacity style={styles.button} onPress={handleUpdate}>
         <Text style={styles.buttonText}>Atualizar Cliente</Text>
       </TouchableOpacity>
+
       <BtnVoltar />
     </View>
   );

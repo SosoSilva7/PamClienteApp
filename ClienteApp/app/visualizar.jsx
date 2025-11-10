@@ -1,44 +1,55 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
-import { API_URL } from "../constantes/api";
+import { getClientes, createTable } from "./database/database";
+// import { API_URL } from "../constantes/api";
 import BtnVoltar from "../components/btnVoltar"; // ajuste o caminho se necessário
 
 export default function Visualizar() {
   const [clientes, setClientes] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // const [loading, setLoading] = useState(true);
+  // const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch(`${API_URL}/clientes`)
-      .then(res => {
-        if (!res.ok) throw new Error("Erro na requisição");
-        return res.json();
-      })
-      .then(data => {
-        setClientes(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
+    const carregar = async () => {
+      await createTable();
+      const data = await getClientes();
+      setClientes(data);
+      console.log("📋 Clientes carregados:", data);
+    };
+    carregar();
   }, []);
 
-  if (loading) return <Text style={styles.loading}>Carregando...</Text>;
-  if (error) return <Text style={styles.loading}>Erro: {error}</Text>;
+  // useEffect(() => {
+  //    console.log("API_URL:", API_URL);
+  //   fetch(`${API_URL}/clientes`)
+  //     .then(res => {
+  //       if (!res.ok) throw new Error("Erro na requisição");
+  //       return res.json();
+  //     })
+  //     .then(data => {
+  //       setClientes(data);
+  //       setLoading(false);
+  //     })
+  //     .catch(err => {
+  //       setError(err.message);
+  //       setLoading(false);
+  //     });
+  // }, []);
+
+  // if (loading) return <Text style={styles.loading}>Carregando...</Text>;
+  // if (error) return <Text style={styles.loading}>Erro: {error}</Text>;
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.header}>Clientes Cadastrados</Text>
       {clientes.map((cliente, index) => (
-        <View key={cliente.id ?? cliente.Id ?? index} style={styles.card}>
-          <Text style={styles.id}>ID: {cliente.id || cliente.Id || cliente.ID}</Text>
-          <Text style={styles.nome}>Nome: {cliente.Nome}</Text>
-          <Text style={styles.text}>Idade: {cliente.Idade}</Text>
-          <Text style={styles.text}>UF: {cliente.UF}</Text>
-          
-        </View>
-      ))}
+  <View key={cliente.id ?? index} style={styles.card}>
+    <Text style={styles.id}>ID: {cliente.id}</Text>
+    <Text style={styles.nome}>Nome: {cliente.nome}</Text>
+    <Text style={styles.text}>Idade: {cliente.idade}</Text>
+    <Text style={styles.text}>UF: {cliente.uf}</Text>
+  </View>
+))}
       <BtnVoltar />
     </ScrollView>
   );

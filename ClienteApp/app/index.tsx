@@ -2,9 +2,11 @@ import React from "react";
 import { Text, View, TouchableOpacity, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { MaterialIcons, FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { initDatabase } from "./database/database";
 
 export default function Index() {
-  const router = useRouter();
+  const router = useRouter()
+  initDatabase();
 
   return (
     <View style={styles.container}>
